@@ -25,7 +25,7 @@
     module id     = charge_boost_<tag>        （可用 CB_ID 覆盖，需全局唯一）
     安装包        = charge_boost_for_<tag>.zip
     update json   = update_<module id>.json，同时输出到 dist/，由 CI 作为 Release 资产上传
-    updateJson    = https://github.com/<repo>/releases/latest/download/update_<module id>.json
+    updateJson    = https://github.com/<repo>/releases/latest/download/update_<module id>.json  （不走 raw.githubusercontent.com）
     update.zipUrl = https://github.com/<repo>/releases/latest/download/charge_boost_for_<tag>.zip
 
 用法:
@@ -50,7 +50,8 @@ BIN = "chargeboostd"
 REPO = os.environ.get("CB_REPO", "Analytical-CN/ChargeBoost")
 GH = f"https://github.com/{REPO}"
 LATEST = f"{GH}/releases/latest/download"
-CHANGELOG_URL = f"https://raw.githubusercontent.com/{REPO}/main/CHANGELOG.md"
+# 国内实测 raw.githubusercontent.com 不可达；changelog 走 jsDelivr（实测 200，0.6~1.1s）
+CHANGELOG_URL = f"https://cdn.jsdelivr.net/gh/{REPO}@main/CHANGELOG.md"
 
 REQUIRED = ("NAME", "MODEL", "MATCH", "DESCRIPTION")
 
