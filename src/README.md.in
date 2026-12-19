@@ -1,0 +1,17 @@
+# {{NAME}}
+
+适用机型：{{MODEL}}。共用 `charge_boost` 源码树，本包由 `platforms/for_*.c` 工作文件单独编译生成。
+
+## 文件
+
+- `chargeboostd`：aarch64 守护（公共骨架 + 本机型工作代码）
+- `module.prop` / `service.sh` / `uninstall.sh` / `customize.sh` / `config.prop` / `README.md`
+- `config.prop`：`ENABLE=1`{{REAPPLY_NOTE}}（改完下次插拔生效）
+
+## 控制
+
+- 关闭：`config.prop` 改 `ENABLE=0` 后重新插拔；或 kill 掉 `chargeboostd`
+- 卸载：删除本模块目录即可；`uninstall.sh` 会杀进程并清锁
+- 测试：`chargeboostd --apply`（写一次）/ `chargeboostd --clear`（还原一次）
+
+{{NOTES}}

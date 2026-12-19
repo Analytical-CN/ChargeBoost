@@ -1,0 +1,12 @@
+#!/system/bin/sh
+# {{NAME}}: 单进程（netlink uevent 触发{{REAPPLY_NOTE}}）
+MODDIR=${0%/*}
+BIN="$MODDIR/chargeboostd"
+[ -x "$BIN" ] || exit 0
+
+# 等开机完成(一次性等待, 不是常驻轮询)
+until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 1; done
+sleep 3
+
+# exec 替换掉 shell: 常驻只有一个二进制进程, 没有 shell 存活
+exec "$BIN"

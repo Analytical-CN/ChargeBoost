@@ -1,0 +1,7 @@
+#!/system/bin/sh
+# {{NAME}} 卸载: 停进程并清锁（*chargeboostd* 同时匹配旧包名）
+for p in /proc/[0-9]*; do
+    c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)
+    case "$c" in *chargeboostd*) kill "${p#/proc/}" 2>/dev/null ;; esac
+done
+rm -f /data/local/tmp/charge_boost.lock

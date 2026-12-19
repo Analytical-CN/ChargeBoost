@@ -1,0 +1,11 @@
+#!/system/bin/sh
+# {{NAME}} 安装时校验机型：仅允许 ro.product.model 匹配 {{MATCH}}
+CB_MODEL="$(getprop ro.product.model 2>/dev/null)"
+case "$CB_MODEL" in
+  {{MATCH}}) ;;
+  *)
+    echo "! 机型不匹配: 当前 $CB_MODEL，本包仅适用于 {{MODEL}}"
+    command -v ui_print >/dev/null 2>&1 && ui_print "! 机型不匹配: 当前 $CB_MODEL，本包仅适用于 {{MODEL}}"
+    exit 1
+    ;;
+esac
