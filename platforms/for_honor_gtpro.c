@@ -14,7 +14,7 @@
 #define CB_MATCH        "PPG-AN00"
 #define CB_VERSION      "v1.0.0"
 #define CB_VERSION_CODE 1
-#define CB_DESCRIPTION  "荣耀 GT Pro 亮屏快充：充电时清零 iaware 的 thermal 限流票，亮屏达熄屏同档功率；不监控温度（风险见 README）。配置: /data/adb/modules/charge_boost/config.prop"
+#define CB_DESCRIPTION  "荣耀 GT Pro 亮屏快充：充电时清零 iaware 的 thermal 限流票，亮屏达熄屏同档功率；不监控温度（风险见 README）。配置: 模块目录/config.prop"
 #define CB_REAPPLY_NOTE "，充电中 1s 重写"
 
 /* CB_CONFIG_BEGIN

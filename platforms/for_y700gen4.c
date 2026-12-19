@@ -10,7 +10,7 @@
 #define CB_MATCH        "TB322FC"
 #define CB_VERSION      "v1.0.0"
 #define CB_VERSION_CODE 1
-#define CB_DESCRIPTION  "Y700 亮屏快充（事件驱动、无轮询）：充电时禁用热区+伪装温度+解锁充电限流，拔线全部还原。配置: /data/adb/modules/charge_boost/config.prop"
+#define CB_DESCRIPTION  "Y700 亮屏快充（事件驱动、无轮询）：充电时禁用热区+伪装温度+解锁充电限流，拔线全部还原。配置: 模块目录/config.prop"
 #define CB_REAPPLY_NOTE ""
 
 /* CB_CONFIG_BEGIN

@@ -4,3 +4,4 @@ build/
 *.o
 *.tmp
 .DS_Store
+release_notes.md

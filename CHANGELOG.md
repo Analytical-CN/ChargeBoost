@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-19
+## [1.0.0] - 2026-12-20
 
 首个公开版本。
 
@@ -24,6 +24,12 @@
   输出 `dist/charge_boost_for_<tag>.zip`；支持 `--list`（JSON）、`CB_STRICT=1`（`-Werror`）、
   可移植编译器探测（`CB_NDK` / `ANDROID_NDK_*` / `PATH`）。
 - `customize.sh` 安装时校验 `ro.product.model`（`CB_MATCH`），装错机型包直接中止。
+- 每机型独立模块 ID：`charge_boost_<机型>`（构建时由 `package.py` 生成，可用 `CB_ID` 覆盖，跨版本固定）；
+  不再共用 `charge_boost`，避免模块仓库按 id 聚合串包。
+- 自动生成的更新与发布信息：`update_<id>.json`（`version/versionCode/zipUrl/changelog`）随 Release 资产上传，
+  `module.prop` 的 `updateJson` 指向 `releases/latest/download/update_<id>.json`；`zipUrl` 指向本机型 zip 的 latest 直链；
+  CI 自动生成 Release 正文（机型 ↔ 包对照表）；README 机型表提供永久 latest 下载直链。
 - 贡献模板 `templates/for_example.c` 与 `CONTRIBUTING.md`：新增机型只需提交一个 `platforms/for_<机型>.c`。
 - GitHub Actions 工作流 `.github/workflows/build.yml`：PR/push 严格编译并上传产物，打 `v*` tag 自动发布 Release。
 - 文档与许可：`README.md`、`CHANGELOG.md`、`LICENSE`（GPL-3.0）。
+- 升级说明：旧模块 ID `charge_boost` 已废弃（旧 `update/<tag>.json` 已删除），升级请先卸载旧模块再装对应机型独立包。
