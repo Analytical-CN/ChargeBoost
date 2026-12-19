@@ -38,6 +38,7 @@ PLAT = os.path.join(ROOT, "platforms")
 SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
 BIN = "chargeboostd"
+UPDATE_BASE = os.environ.get("CB_UPDATE_BASE", "https://raw.githubusercontent.com/Analytical-CN/ChargeBoost/main/update")
 
 REQUIRED = ("NAME", "MODEL", "MATCH", "DESCRIPTION")
 
@@ -120,6 +121,8 @@ def build_one(cfile):
         f.write(f"versionCode={meta['VERSION_CODE']}\n")
         f.write("author=Analytical_CN\n")
         f.write(f"description={meta['DESCRIPTION']}\n")
+        upd = meta.get("UPDATE_JSON") or f"{UPDATE_BASE}/{tag}.json"
+        f.write(f"updateJson={upd}\n")
 
     # 3) 模板生成 service.sh / uninstall.sh / README.md / customize.sh
     for name, mode in (("service.sh", 0o755), ("uninstall.sh", 0o755), ("README.md", 0o644)):

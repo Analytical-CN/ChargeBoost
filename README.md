@@ -26,6 +26,7 @@
 - 临时关闭：`config.prop` 里 `ENABLE=0` 后重新插拔；或 `kill` 掉 `chargeboostd`
 - 卸载：KernelSU / Magisk 管理器里移除模块（`uninstall.sh` 会杀进程并清锁）
 - 日志：`adb shell dmesg | grep chargeboost`
+- 在线更新：`module.prop` 已带 `updateJson`（`update/<机型>.json`），支持 updateJson 的模块管理器可直接检查更新
 
 ## 目录结构
 

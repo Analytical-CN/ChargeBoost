@@ -38,6 +38,10 @@
 - CI（`.github/workflows/build.yml`）会用 `-Werror` 编译全部平台并上传产物；打 tag 时自动发 Release
 - README 的 `CB_NOTES` 必须写清楚风险声明
 
+### 发布（维护者）
+
+发版时：更新各平台 `CB_VERSION`/`CB_VERSION_CODE` → 更新 `CHANGELOG.md` → 为每个机型写 `update/<tag>.json`（version/versionCode/zipUrl/changelog）→ 打 tag 推送，CI 自动构建并发布 Release。
+
 ### 本地自测
 
 ```sh
