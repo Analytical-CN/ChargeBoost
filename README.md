@@ -2,15 +2,16 @@
 
 让 Android 设备**亮屏充电也跑满功率**的 KernelSU / Magisk 模块。
 
-一个公共 C 守护骨架（`src/chargeboostd.c`）+ 每个机型一个工作文件（`platforms/for_<机型>.c`）。
+一个公共 C 骨架（`src/chargeboostd.c`：常驻 uevent 监听，或按机型 `CB_ONESHOT 1` 只做开机一次性 `--apply`）
++ 每个机型一个工作文件（`platforms/for_<机型>.c`）。
 每个机型单独打包、独立模块 ID；**新增机型只需提交一个 `platforms/for_<机型>.c`**，不改 `src/`、不改打包脚本。
-同一版本号（如 `v1.0.0`）一个 Release 挂全部机型的包，下表“下载”是永久 latest 直链。
+同一版本号（如 `v1.1.0`）一个 Release 挂全部机型的包，下表“下载”是永久 latest 直链。
 
 ## 支持的机型
 
 | 机型 | 模块 ID | 下载（最新版） | 机制摘要 | 实测 |
 |---|---|---|---|---|
-| 荣耀 GT Pro (PPG-AN00) | `charge_boost_honor_gtpro` | [charge_boost_for_honor_gtpro.zip](https://github.com/Analytical-CN/ChargeBoost/releases/latest/download/charge_boost_for_honor_gtpro.zip) | 充电中把 `com.hihonor.iaware` 投给 `iin_thermal` 的 7 项 thermal 限流票写成 0，每 1s 重写压回 | 亮屏 12~25W → 27~32W（= 熄屏档） |
+| 荣耀 GT Pro (PPG-AN00) | `charge_boost_honor_gtpro` | [charge_boost_for_honor_gtpro.zip](https://github.com/Analytical-CN/ChargeBoost/releases/latest/download/charge_boost_for_honor_gtpro.zip) | 开机一次性：清零 `com.hihonor.iaware` 的 7 项 `iin_thermal` 限流票，并把节点改为 `root:root 0600` 阻止其重投；**无守护、无轮询** | 亮屏 12~25W → 27~32W（= 熄屏档） |
 | 联想 Y700 (TB322FC) | `charge_boost_y700gen4` | [charge_boost_for_y700gen4.zip](https://github.com/Analytical-CN/ChargeBoost/releases/latest/download/charge_boost_for_y700gen4.zip) | 插电禁用热区 + `emul_temp` 伪装温度 + 解锁 CCL；拔线还原 | 亮屏 45W+ |
 
 > 更多机型欢迎按 [CONTRIBUTING.md](CONTRIBUTING.md) 提交工作文件。
@@ -19,19 +20,18 @@
 
 1. 按上表点对应机型下载（或到 [Releases](../../releases/latest) 选对应文件名）
 2. KernelSU / Magisk 管理器里安装并重启（`customize.sh` 会校验 `ro.product.model`，装错包直接中止）
-3. 配置在 `/data/adb/modules/charge_boost_<机型>/config.prop`，改完下次插拔充电器生效
+3. 配置在 `/data/adb/modules/charge_boost_<机型>/config.prop`，改完按该包 README 的说明生效（下次插拔/重启）
 
 > **从旧版升级**：早期版本的模块 ID 是 `charge_boost`（所有机型共用）。请先在管理器里卸载旧 `charge_boost`，再安装本版对应机型的独立包，避免两个模块同时存在。
 
 ## 使用
 
 - 默认开启：插上充电器自动生效，拔掉自动还原/停止，不需要手动操作
-- 临时关闭：`config.prop` 里 `ENABLE=0` 后重新插拔；或 `kill` 掉 `chargeboostd`
-- 卸载：KernelSU / Magisk 管理器里移除模块（`uninstall.sh` 会杀进程并清锁）
+- 临时关闭：`config.prop` 里 `ENABLE=0` 后按包 README 生效；或执行 `chargeboostd --clear`
+- 卸载：KernelSU / Magisk 管理器里移除模块（`uninstall.sh` 会停进程、清锁并恢复平台改动）
 - 日志：`adb shell dmesg | grep chargeboost`
 - 在线更新：每个包的 `module.prop` 带各自独立 ID 的 `updateJson`（`releases/latest/download/update_charge_boost_<机型>.json`），
-  由 CI 自动生成并随 Release 上传；更新器按本机已装模块的 `updateJson` 读取 → 只下载本机型 zip，
-  已装用户正常靠模块管理器更新即可
+  由发版链自动生成并随 Release 上传；更新器按本机已装模块的 `updateJson` 读取 → 只下载本机型 zip
 
 ## 目录结构
 
@@ -44,22 +44,36 @@ platforms/           每个机型一个工作文件（元数据/默认配置/说
   for_honor_gtpro.c
   for_y700gen4.c
 templates/           新机型模板 for_example.c
-package.py build.sh  扫描 platforms/for_*.c 编译并动态生成模块包 / update JSON / Release 正文 -> dist/
+package.py           打包器（编译/组装/产物清单/Release 正文）
+release.sh           发版链入口（dev 通道）
+publish.sh           上传链入口（release 通道）
+chain                状态与合规检查入口（status / check）
+chains/              两条有序行为链：dev.chain / release.chain
+scripts/             行为脚本（文件名 = 行为 ID，头部契约块）
+lib/                 工程公共库（配置/指纹/构建/GitHub/部署/产物校验）
+adapters/version.py  版本适配器（基线/通道/序号）
+config/chain.conf    工程配置（本机私有覆盖 config/chain.local.conf，已 gitignore）
 ```
 
-## 构建
+## 发版与自检
 
-需要 Android NDK（设置 `ANDROID_NDK_HOME`）或任意 aarch64 交叉编译器：
+发版/上传走《发版与上传链条规范》的双通道链条，需要框架 runner（不在本仓库内）：
+默认 `$HOME/Data/FrameWork/发版链规范及其框架runner`，可用 `CB_FRAMEWORK` 指定目录。
 
 ```sh
-./build.sh                          # 构建 platforms/for_*.c 全部机型 -> dist/*.zip + update_*.json
-./build.sh honor_gtpro              # 只构建指定机型
-CB_STRICT=1 ./build.sh              # 加 -Werror
-python3 package.py --list           # 输出 JSON（含 id / zip / updateJson）
-python3 package.py --release-notes  # 输出 Release 正文（机型 ↔ 包对照表，CI 用）
+./chain check                 # 框架注册期合规检查（契约/适配器/回滚声明）
+./release.sh                  # dev 链：版本→指纹→构建→打包→本地提交→设备部署→验证（一行 JSON）
+./publish.sh                  # release 链：授权→溯源→同步源码→草稿→上传→校验→发布（一行 JSON）
+./chain status [dev|release]  # 游标、上次结果、降级/待补做
+python3 package.py --check    # 仅静态检查 + -Werror 编译全部平台（CI 用，不写 dist）
 ```
 
-没有 NDK 时可用 `CB_NDK=/path/to/compiler ./build.sh` 指定编译器。
+- `release.sh`：不推送远端；成功后框架只打**本地** tag `dev-v<version>`；产物在 `dist/`，验证记录 `dist/dev-verified.json`。
+- `publish.sh`：不重新构建，只提升 dev 验证过的产物（哈希必须与 dev 验证记录一致）；先建草稿 Release，
+  上传 zip 与 `update_<id>.json` 并逐项校验哈希后再发布；成功后框架打 `v<version>` tag 并推送。
+- 凭据：`GH_TOKEN`（或 `GITHUB_TOKEN`），或在 `config/chain.local.conf` 设置 `CB_GH_TOKEN_FILE`；
+  真机部署在 `config/chain.local.conf` 设置 `CB_DEPLOY_TARGETS`（`tag=serial` 逗号分隔，留空则跳过设备部署）。
+- 详细步骤、回滚语义与版本维护见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 贡献新机型
 

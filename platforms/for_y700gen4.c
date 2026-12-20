@@ -8,8 +8,6 @@
 #define CB_NAME         "Charge Boost for Y700gen4"
 #define CB_MODEL        "联想 Y700 (TB322FC)"
 #define CB_MATCH        "TB322FC"
-#define CB_VERSION      "v1.0.0"
-#define CB_VERSION_CODE 1
 #define CB_DESCRIPTION  "Y700 亮屏快充（事件驱动、无轮询）：充电时禁用热区+伪装温度+解锁充电限流，拔线全部还原。配置: 模块目录/config.prop"
 #define CB_REAPPLY_NOTE ""
 

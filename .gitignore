@@ -1,7 +1,16 @@
-# 构建产物（由 CI / ./build.sh 生成）
+# 构建产物（由 dev 链生成）
 dist/
 build/
 *.o
 *.tmp
 .DS_Store
 release_notes.md
+__pycache__/
+*.pyc
+
+# 框架运行时状态（审计、锁、缓存、版本游标等，不入库）
+.framework/
+version-state/
+
+# 本机私有配置（本机路径 / 可选凭据），不入库
+config/chain.local.conf

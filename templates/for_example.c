@@ -10,13 +10,14 @@
  *   4. CB_CONFIG_BEGIN..END 之间写默认 config.prop 内容（至少 ENABLE=1）。
  *   5. CB_NOTES_BEGIN..END 之间写机型原理、实测数据与风险声明，会拼进模块 README。
  *   6. 只能用 POSIX/C 标准头 + common.h / platform_api.h；不要在代码里执行 shell。
- *   7. 本地验证：CB_NDK=... ./build.sh <slug>  （CI 会用 -Werror 编译）
+ *   7. 本地验证：python3 package.py --check（静态检查 + -Werror 编译全部平台）
+ *   8. 可选 CB_ONESHOT 1：一次性平台（开机执行一次 --apply 就退出，无守护无轮询），
+ *      配合 CB_RELOAD_NOTE "重启"；默认常驻监听 uevent。
+ *   版本号不写在平台文件里：由发版链版本适配器注入。
  */
 #define CB_NAME         "Charge Boost for ExamplePhone"
 #define CB_MODEL        "示例机型 (XX-AN00)"
 #define CB_MATCH        "XX-AN00"
-#define CB_VERSION      "v1.0"
-#define CB_VERSION_CODE 1
 #define CB_DESCRIPTION  "示例机型亮屏快充说明（一句话）。配置: /data/adb/modules/charge_boost/config.prop"
 #define CB_REAPPLY_NOTE ""   /* 需要周期重写时填 "，充电中 1s 重写" 之类 */
 

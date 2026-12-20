@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# 链条状态与合规检查入口（规范 §0 状态）。stdout 仅一行 JSON。
+# 用法: ./chain status [dev|release] | ./chain check
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FW="${CB_FRAMEWORK:-$HOME/Data/FrameWork/发版链规范及其框架runner}"
+entry_fail() {
+    printf '{"ok":false,"code":%s,"behavior":"entry","rollback":"none","hint":"%s"}\n' "$1" "$2"
+    exit 1
+}
+[ -f "$FW/runner.py" ] || entry_fail 20 "framework runner not found: $FW (set CB_FRAMEWORK)"
+command -v python3 >/dev/null 2>&1 || entry_fail 20 "python3 not found"
+cd "$ROOT"
+case "${1:-}" in
+    status)
+        case "${2:-}" in
+            "") exec python3 "$FW/runner.py" status --project "$ROOT" ;;
+            dev|release) exec python3 "$FW/runner.py" status "$2" --project "$ROOT" ;;
+            *) entry_fail 10 "usage: chain status [dev|release]" ;;
+        esac
+        ;;
+    check)
+        [ $# -eq 1 ] || entry_fail 10 "usage: chain check"
+        exec python3 "$FW/runner.py" check --project "$ROOT"
+        ;;
+    *) entry_fail 10 "usage: chain status [dev|release] | chain check" ;;
+esac

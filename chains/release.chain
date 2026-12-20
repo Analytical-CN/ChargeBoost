@@ -1,0 +1,10 @@
+# release 通道（上传链）：对外公开发布，不重新构建，只提升 dev 验证过的产物。
+# 硬约束：verify-provenance 先于一切副作用行为；release-upsert(草稿) 先于 publish。
+resolve-version
+verify-authorization
+verify-provenance
+git-sync
+release-upsert
+assets-upload
+verify-assets
+publish

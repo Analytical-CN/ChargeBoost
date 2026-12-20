@@ -1,7 +1,13 @@
 #!/system/bin/sh
-# {{NAME}} 卸载: 停进程并清锁（*chargeboostd* 同时匹配旧包名）
+# {{NAME}} 卸载: 停进程并清锁（*chargeboostd* 同时匹配旧包名）；平台改动兜底还原
+MODDIR=${0%/*}
 for p in /proc/[0-9]*; do
+    [ -r "$p/cmdline" ] || continue
     c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)
     case "$c" in *chargeboostd*) kill "${p#/proc/}" 2>/dev/null ;; esac
 done
+# 平台清理（一次性平台恢复被改的节点权限；常驻平台同样幂等）
+if [ -x "$MODDIR/chargeboostd" ]; then
+    "$MODDIR/chargeboostd" --clear >/dev/null 2>&1
+fi
 rm -f /data/local/tmp/charge_boost.lock

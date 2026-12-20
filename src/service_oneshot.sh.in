@@ -1,0 +1,12 @@
+#!/system/bin/sh
+# {{NAME}}: 一次性初始化（无守护、无轮询）
+MODDIR=${0%/*}
+BIN="$MODDIR/chargeboostd"
+[ -x "$BIN" ] || exit 0
+
+# 等开机完成(一次性等待, 不是常驻轮询)
+until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 1; done
+sleep 3
+
+# 执行一次即退出（sysfs 权限在重启后复位，所以每次开机重设；ENABLE=0 时不做事）
+exec "$BIN" --apply

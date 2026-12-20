@@ -1,0 +1,9 @@
+# dev 通道（发版链）：内部开发测试，不公开。规范 §8 参考主干。
+# 硬约束：fingerprint 先于 build；commit 先于 deploy；verify 为独立行为。
+resolve-version
+fingerprint
+build
+package
+commit
+deploy
+verify

@@ -6,6 +6,34 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
+### Changed
+
+- **荣耀 GT Pro (PPG-AN00)** 改为**无守护、无轮询**的一次性方案（`CB_ONESHOT 1`）：
+  开机 `service.sh` 执行一次 `chargeboostd --apply` 后退出——先把 `iin_thermal` 的 7 项 thermal 限流票清 0，
+  再把 `/sys/class/hw_power/interface/iin_thermal` 的 owner/mode 从 `system:system 0666` 改为
+  `root:root 0600`，以 `system(1000)` 运行的 `com.hihonor.iaware` 之后写不进来，票保持 0。
+  不再有常驻进程、不再每秒重写，不充电/充电时均无常驻开销；sysfs 权限重启复位，开机脚本自动重设。
+  关闭或卸载时 `chargeboostd --clear` / `uninstall.sh` 恢复 `system:system 0666`；
+  `config.prop` 去掉 `REAPPLY_MS`，`ENABLE` 改完重启生效。版本升 v1.1.0（versionCode 由发版链版本号派生为 10100）。
+- 打包器支持 `CB_ONESHOT 1`（生成一次性 `service.sh`，模板 `src/service_oneshot.sh.in`）与
+  `CB_RELOAD_NOTE`（README 生效提示）；`uninstall.sh` 增加 `chargeboostd --clear` 兜底还原平台改动。
+- **发版与上传链条按《发版与上传链条规范》重写**（双通道）：
+  - 新增工程侧目录 `scripts/`（19 个带契约头的行为脚本，含回滚行为）、`chains/`（`dev.chain` / `release.chain`）、
+    `adapters/version.py`（版本适配器：dev `x.y.z-dev.N` / release `x.y.z`）、`lib/`（配置/指纹/构建/GitHub/部署/产物校验）、
+    `config/chain.conf`（私有覆盖 `chain.local.conf` gitignore）。
+  - 对外入口 `release.sh`（dev 发版链：`resolve-version→fingerprint→build→package→commit→deploy→verify`）、
+    `publish.sh`（release 上传链：`resolve-version→verify-authorization→verify-provenance→git-sync→release-upsert→assets-upload→verify-assets→publish`）、
+    `chain status|check`；stdout 仅一行 JSON，日志走 stderr 与 `.framework/` 落盘。
+  - release 链不重新构建，只提升 dev 验证产物：`verify-provenance` 校验哈希与 `dist/dev-verified.json` 及 HEAD 一致；
+    草稿 Release → 上传 → 逐项哈希校验 → 发布；失败按行为 `@rollback` 逆序回滚（设备还原、草稿/资产清理）。
+  - `package.py` 重构：版本由发版链注入（平台文件不再声明 `CB_VERSION`/`CB_VERSION_CODE`），
+    拆分 `--compile` / `--assemble` / `--check`，确定性 zip，生成 `manifest.json` 与 Release 正文；
+    移除旧根目录 `build.sh`。
+  - CI 改为只跑 `package.py --check`（PR/push 严格编译），不再在 tag push 上自动发布 Release；
+    发布仅由维护者本地 `publish.sh` 执行。
+
 ## [1.0.0] - 2026-12-20
 
 首个公开版本。
